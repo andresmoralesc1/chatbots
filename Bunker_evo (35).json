@@ -1,0 +1,1514 @@
+{
+  "name": "Bunker_evo",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "d74b40a0-6df9-4680-84f6-94aa601d1d7e",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -6800,
+        -112
+      ],
+      "id": "af104f1e-9d2a-4c4e-bbcf-4f318c155052",
+      "name": "Webhook",
+      "webhookId": "d74b40a0-6df9-4680-84f6-94aa601d1d7e"
+    },
+    {
+      "parameters": {
+        "fromEmail": "no-reply@neuralflow.space",
+        "toEmail": "info@andresmorales.com.co",
+        "subject": "Alerta",
+        "html": "Un cliente requiere su atencion!\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        -4192,
+        160
+      ],
+      "id": "acc4952f-431f-4794-aaaa-480e00866408",
+      "name": "Send email",
+      "webhookId": "3a31869c-1ad7-4d8e-af0a-6fff15c0a471",
+      "credentials": {
+        "smtp": {
+          "id": "1bSfMleTZD9b3tvW",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $('Set Texto Unificado').first().json.texto_unificado }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.sentimentAnalysis",
+      "typeVersion": 1.1,
+      "position": [
+        -4464,
+        -128
+      ],
+      "id": "b8dd1555-e5a8-441c-9369-e461a60f4b64",
+      "name": "Analisis_sentimient"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fdfd44ef-0d9f-4da9-86f8-a8c28fa1404f",
+              "leftValue": "={{ $('Set').first().json.threadId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1296,
+        -176
+      ],
+      "id": "f846610d-6fe4-4261-8601-3ab9997ec76e",
+      "name": "If Nuevo Thread"
+    },
+    {
+      "parameters": {
+        "resource": "assistant",
+        "assistantId": {
+          "__rl": true,
+          "value": "asst_LftyYmOvhP7ow4Y7ptJHsnvk",
+          "mode": "list",
+          "cachedResultName": "Bunker"
+        },
+        "prompt": "define",
+        "text": "={{ $json.promptCompleto }}",
+        "memory": "threadId",
+        "threadId": "={{ $('Set').first().json.threadId }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -2048,
+        -160
+      ],
+      "id": "79a4d123-4762-418b-a68b-7f09cad46e69",
+      "name": "Asistente Inteligente1",
+      "credentials": {
+        "openAiApi": {
+          "id": "nmeGutP6o7m6WNAi",
+          "name": "OpenAi andy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "getAll",
+        "projectId": "pqnc1yzp14hbjjj",
+        "table": "mg6qq4iwa7dhzfj",
+        "returnAll": true,
+        "options": {
+          "fields": [
+            []
+          ],
+          "where": "=(sessionId,eq,'{{ $('Webhook').first().json.body.data.key.remoteJid }}')"
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        -3600,
+        -144
+      ],
+      "id": "c981d0c1-b0de-46ce-8aef-cd62ee667935",
+      "name": "Get many rows",
+      "alwaysOutputData": true,
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "bcxqjzy0W7Wo9SjY",
+          "name": "NocoDB Token account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "assistant",
+        "assistantId": {
+          "__rl": true,
+          "value": "asst_LftyYmOvhP7ow4Y7ptJHsnvk",
+          "mode": "list",
+          "cachedResultName": "Bunker"
+        },
+        "prompt": "define",
+        "text": "=Mensaje: {{ $('Set').first().json.message }}",
+        "memory": "threadId",
+        "threadId": "={{ $('Set').first().json.threadId }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -2496,
+        144
+      ],
+      "id": "bc517427-95a4-4367-af68-c13e48e6ae50",
+      "name": "Asistente Simple",
+      "credentials": {
+        "openAiApi": {
+          "id": "nmeGutP6o7m6WNAi",
+          "name": "OpenAi andy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -1680,
+        -176
+      ],
+      "id": "197aa0ac-e2f5-43ce-bd0f-8f49aa66f6f9",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "57045fed-cd34-4429-98ef-684bf6e031c3",
+              "name": "final_message",
+              "value": "={{ $json.data[0].output }}",
+              "type": "string"
+            },
+            {
+              "id": "thread-id-clean",
+              "name": "threadId",
+              "value": "={{ $json.data[0].threadId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1488,
+        -176
+      ],
+      "id": "5432a3e7-c53b-42e3-a3d8-2f86f48298e3",
+      "name": "Set2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1873140a-e37e-461e-9fd1-160ef50e18f3",
+              "name": "sessionId",
+              "value": "={{ $('Webhook').item.json.body.data.key.remoteJid }}",
+              "type": "string"
+            },
+            {
+              "id": "efa382d0-3c35-40f1-8029-7b3ef3d6431b",
+              "name": "threadId",
+              "value": "={{ ($('Get many rows').first().json.threadId || '').replace(/[\"\\n\\r\\t]/g, '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "b7b628cf-132c-4efd-896c-58ff85327c53",
+              "name": "message",
+              "value": "={{ $('Webhook').item.json.body.data.message.extendedTextMessage?.text || $('Webhook').item.json.body.data.message.conversation || $('Webhook').item.json.body.data.message.text || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "4162fd89-5e8e-4e0e-9271-8b0fd974143e",
+              "name": "producto",
+              "value": "={{ $('Agente_productos').item.json.output.producto_principal }}",
+              "type": "string"
+            },
+            {
+              "id": "d586e754-9050-4d86-b324-9b7077b7249b",
+              "name": "productoCategoria",
+              "value": "={{ $('Agente_productos').item.json.output.categoria_busqueda }}",
+              "type": "string"
+            },
+            {
+              "id": "232336c4-9d05-4ae4-be01-751f9161e537",
+              "name": "productoTag",
+              "value": "={{ $('Agente_productos').item.json.output.tag_busqueda }}",
+              "type": "string"
+            },
+            {
+              "id": "63bf255b-7cbb-4287-8608-37363564ab70",
+              "name": "marca",
+              "value": "={{ $('Agente_productos').item.json.output.producto_principal }}",
+              "type": "string"
+            },
+            {
+              "id": "13eb27aa-3150-4190-b38e-4498e896b483",
+              "name": "atributo",
+              "value": "={{ $('Agente_productos').item.json.output.atributo_busqueda }}",
+              "type": "string"
+            },
+            {
+              "id": "8c74ab42-5f90-4a56-bb73-fb8476ec40af",
+              "name": "busca_producto",
+              "value": "={{ $('Agente_productos').item.json.output.busca_producto }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3424,
+        -144
+      ],
+      "id": "e9175d0b-ddd1-4b53-9d9a-ed33fa2955a6",
+      "name": "Set"
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "create",
+        "projectId": "pqnc1yzp14hbjjj",
+        "table": "mg6qq4iwa7dhzfj",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "sessionId",
+              "fieldValue": "={{ $('Set').first().json.sessionId }}"
+            },
+            {
+              "fieldName": "threadId",
+              "fieldValue": "={{ $('Set2').first().json.threadId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        -976,
+        -288
+      ],
+      "id": "047d35f0-70e8-440e-8785-2a15e0f4c7b9",
+      "name": "Create a row",
+      "alwaysOutputData": true,
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "bcxqjzy0W7Wo9SjY",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Set Texto Unificado').first().json.texto_unificado }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Eres un identificador de productos especializado para Bunker Skate Shop. Analiza el mensaje del usuario y genera 4 términos de búsqueda optimizados para diferentes sistemas de WooCommerce.\n\n## CATEGORÍAS DEL CATÁLOGO\n**SKATE**: tablas, trucks, ruedas, rodamientos, lija, ejes\n**ROPA**: camisetas, busos, pantalones, shorts, sudaderas  \n**ZAPATOS**: zapatillas, tenis, calzado deportivo\n**ACCESORIOS**: gorras, mochilas, calcetines, llaveros\n\n## SINÓNIMOS Y NORMALIZACIONES\nbearings/cojinetes/baleros → rodamientos | wheels/llantas/gomas → ruedas | ejes/suspensión → trucks | deck/madero/board/skateboard → tabla | grip/griptape → lija | shoes/zapatillas/tenis → zapatos | shirt/playera/remera → camiseta | hoodie/sudadera/chaqueta → buso | pants/jeans/bermudas → pantalones | cap/hat/cachucha → gorra\n\n## MARCAS PRINCIPALES\n**SKATE**: Spitfire, Independent, Bones, Element, Plan B, Girl, Enjoi, Baker, Zero, Blind, Almost, Santa Cruz, Thrasher, Merit, Shortys, Powell Peralta, Flip, Toy Machine, Creature\n**ZAPATOS**: VANS, Nike SB, Adidas, Converse, Etnies, DC, Emerica, Globe, Lakai, Osiris, Adidas, NIKE, \n**ROPA**: Thrasher, Santa Cruz, Independent, Spitfire, VANS, Nike, Element, Volcom, Billabong\n\n## INSTRUCCIONES DE SALIDA JSON\nGenera exactamente estos 4 campos:\n\n**producto_principal**: Término completo y específico para búsqueda de productos\n- Incluye marca + modelo si ambos están presentes\n- No pongas tallas aquí\n- No escribas tenis, zapatos etc aqui\n\n- Ejemplo: \"Vans Authentic\", \"Bones Reds\", \"tabla Elemen\"\n\n**categoria_busqueda**: Término simple para búsqueda de categorías  \nusa una de las siguientes categorías:\nROPA + ZAPATOS\nROPA\nBERMUDAS Y PANTALONES\nCAMISETAS Y ESQUELETOS\nCHAQUETAS Y BUSOS\nGORRAS Y GORROS\nPESCUEZO\n\nZAPATOS\nSKATE\n— CASCOS Y PROTECCIONESLIJAS\nMADEROS\nRODAMIENTOS\nRUEDAS\nShorty's\nTABLAS COMPLETAS\nTRUCK Y RUEDAS\nTRUCKS\n\nMALETAS\nSin categorizar\n\n**tag_busqueda**: Término en minúsculas para búsqueda de tags\n- Version lowercase del término principal\n- Sin caracteres especiales\n- Ejemplo: \"vans authentic\", \"bones reds\", \"element \" NO ESCRIBIR TENIS O ZAPATOS \n\n**atributo_busqueda**: Marca extraída o término principal\n- Solo la marca si está presente, sino el término completo\n- Para filtros de atributos de productos\n- Ejemplo: \"Vans\", \"Bones\", \"Element\", \"rodamientos\"\n\n## CASOS ESPECIALES\nSi el mensaje no contiene información de productos, usa \"vacio\" en todos los campos.\n\n##\nidentifica si están buscando un producto\n## EJEMPLOS:\n\n**Input**: \"zapatos vans authentic negros talla 40\"\n**Output**: \n```json\n{\n  \"producto_principal\": \"Vans Authentic negros\",\n  \"categoria_busqueda\": zapatos\",\n  \"tag_busqueda\": \"\", \n  \"atributo_busqueda\": \"talla 40\"\n  \"busca_producto\": \"si\"\n}\n\n**Input**: \"qué zapatos tiene talla 41\"\n\n**Output**: \n```json\n{\n  \"producto_principal\": \"\",\n  \"categoria_busqueda\": \"\",\n  \"tag_busqueda\": \"\", \n  \"atributo_busqueda\": \"talla 41\"\n  \"busca_producto\": \"si\"\n}\n\n**Input**: \"Hola buenas tardes\"\n\n**Output**: \n```json\n{\n  \"producto_principal\": \"\",\n  \"categoria_busqueda\": \"\",\n  \"tag_busqueda\": \"\", \n  \"atributo_busqueda\": \"\"\n  \"busca_producto\": \"no\"\n}\n\n**Input**: \"tiene adidas\"\n\n**Output**: \n```json\n{\n  \"producto_principal\": \"adidas\",\n  \"categoria_busqueda\": \"adidas\",\n  \"tag_busqueda\": \"adidas\", \n  \"atributo_busqueda\": \"\"\n  \"busca_producto\": \"si\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -3920,
+        -144
+      ],
+      "id": "8e33703e-ab27-405d-af2b-05b612ce7cfc",
+      "name": "Agente_productos"
+    },
+    {
+      "parameters": {
+        "url": "=https://chat.neuralflow.space/api/v1/accounts/2/conversations/{{ $('Webhook').item.json.body.data.chatwootConversationId }}/labels\n",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -6576,
+        -112
+      ],
+      "id": "18da5589-c1d9-4da3-9546-1d7677068889",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Gc1iQeoJ89STpd1z",
+          "name": "Chatwoot_bunker"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "47b860e7-f3b6-441d-9d57-44f938f4b679",
+              "leftValue": "={{ String($json.payload[0]) }}",
+              "rightValue": "bot_desactivado",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -6384,
+        -112
+      ],
+      "id": "cf7df734-6a67-44e5-be91-41e668c818b2",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -6208,
+        208
+      ],
+      "id": "48d49210-eed0-41a7-beb5-22cb6fed7d20",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Webhook').item.json.body.data.messageType }}",
+                    "rightValue": "audioMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "74fc4ad9-0b79-44fd-ad4a-10231870a5ef"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "21043ebe-4060-4199-adf8-6397f59b80af",
+                    "leftValue": "={{ $('Webhook').item.json.body.data.messageType }}",
+                    "rightValue": "imageMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Imagen"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f2b5417d-6214-4a2c-9e01-f4daa0e16029",
+                    "leftValue": "={{ $('Webhook').item.json.body.data.messageType }}",
+                    "rightValue": "conversation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Texto"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8e1ea3cc-db42-4ccf-aba6-4c3f2002dc27",
+                    "leftValue": "={{ $('Webhook').item.json.body.data.messageType }}",
+                    "rightValue": "ephemeralMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Texto2"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -5760,
+        -160
+      ],
+      "id": "53a7ae0b-2d6a-4d68-bd4a-5552d479f098",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "get-media-base64",
+        "instanceName": "NeuralFlow",
+        "messageId": "={{ $('Webhook').item.json.body.data.key.id }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -5552,
+        -336
+      ],
+      "id": "a47c93f6-16ae-4828-98de-4da7a4aea0d6",
+      "name": "Obter m dia em base64",
+      "credentials": {
+        "evolutionApi": {
+          "id": "lSdZlybFd40MMfi3",
+          "name": "Bunker"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data.base64",
+        "options": {
+          "mimeType": "audio/mp3"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -5408,
+        -336
+      ],
+      "id": "58118b7a-f7a7-4a27-b1a9-52292eb9b22a",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -5248,
+        -336
+      ],
+      "id": "cfa45a63-9bd5-4bf2-9f0b-ac91045db274",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nIs1sSd0NPHHjqdE",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "get-media-base64",
+        "instanceName": "NeuralFlow",
+        "messageId": "={{ $('Webhook').item.json.body.data.key.id }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -5552,
+        -176
+      ],
+      "id": "bfe16b48-483c-4173-8d73-1ba68269cdc5",
+      "name": "Converter",
+      "credentials": {
+        "evolutionApi": {
+          "id": "lSdZlybFd40MMfi3",
+          "name": "Bunker"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data.base64",
+        "options": {
+          "mimeType": "image/jpg"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -5408,
+        -176
+      ],
+      "id": "cdb052bd-f8e2-4553-9f75-36769e1874c6",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-pro",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-pro"
+        },
+        "text": "What's in this image?\nDescribe the images in detail\njust reply with the description",
+        "inputType": "binary",
+        "binaryPropertyName": "",
+        "simplify": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -5216,
+        -176
+      ],
+      "id": "8a02cbcc-d810-4f4a-95d4-a3189a010b1c",
+      "name": "Analyze image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nIs1sSd0NPHHjqdE",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://bunkerskateshop.com/wp-json/wc/v3/products/categories",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wooCommerceApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "search",
+              "value": "={{ $json.productoCategoria }}"
+            },
+            {
+              "name": "per_page",
+              "value": "5"
+            },
+            {
+              "name": "hide_empty",
+              "value": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2992,
+        -160
+      ],
+      "id": "d67af7f7-471a-4e39-8877-70fe60e0cd8e",
+      "name": "Busqueda_categorias",
+      "alwaysOutputData": true,
+      "credentials": {
+        "wooCommerceApi": {
+          "id": "qQLxVc96kmC3CS1O",
+          "name": "Bunker WooCommerce account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://bunkerskateshop.com/wp-json/wc/v3/products/attributes",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wooCommerceApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "5"
+            },
+            {
+              "name": "search",
+              "value": "={{ $('Set').item.json.atributo }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2624,
+        -160
+      ],
+      "id": "ecacdf5d-f48e-4fd8-81db-4eef317f68bd",
+      "name": "Busqueda atributos",
+      "credentials": {
+        "wooCommerceApi": {
+          "id": "qQLxVc96kmC3CS1O",
+          "name": "Bunker WooCommerce account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://bunkerskateshop.com/wp-json/wc/v3/products/tags",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wooCommerceApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "search",
+              "value": "={{ $('Set').item.json.productoTag }}"
+            },
+            {
+              "name": "per_page",
+              "value": "5"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2816,
+        -160
+      ],
+      "id": "42c8c8dc-016d-4e84-82c1-0cf7e2ebf370",
+      "name": "Busqueda Tags",
+      "alwaysOutputData": true,
+      "credentials": {
+        "wooCommerceApi": {
+          "id": "qQLxVc96kmC3CS1O",
+          "name": "Bunker WooCommerce account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "options": {
+          "search": "={{ $('Set').item.json.producto }}"
+        }
+      },
+      "type": "n8n-nodes-base.wooCommerce",
+      "typeVersion": 1,
+      "position": [
+        -2448,
+        -160
+      ],
+      "id": "adb77386-8672-4de9-8ce6-069de624c560",
+      "name": "Busqueda de productos",
+      "alwaysOutputData": true,
+      "credentials": {
+        "wooCommerceApi": {
+          "id": "palAw2TKqRBne8mi",
+          "name": "Tory WooCommerce account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"producto_principal\": \"\",\n  \"categoria_busqueda\": \"\", \n  \"tag_busqueda\": \"\",\n  \"atributo_busqueda\": \"\",\n  \"busca_producto\": \"\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -3760,
+        128
+      ],
+      "id": "0730bc48-5ab3-4036-8b57-25c18a176eba",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a4b741c2-fd5d-4c8c-83c4-1a40e4a38dca",
+              "leftValue": "={{ $json.busca_producto }}",
+              "rightValue": "si",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -3216,
+        -144
+      ],
+      "id": "5e7e3166-1393-4da8-8732-84b6f28e654b",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "bunker",
+        "remoteJid": "={{ $('Set').first().json.sessionId }}",
+        "messageText": "={{ $('Set2').item.json.final_message }}",
+        "options_message": {
+          "linkPreview": true
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        -160
+      ],
+      "id": "f197d3c9-4e77-482d-94a0-351415deead7",
+      "name": "Enviar texto",
+      "credentials": {
+        "evolutionApi": {
+          "id": "lSdZlybFd40MMfi3",
+          "name": "Bunker"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// =================================================================\n// CÓDIGO JAVASCRIPT MEJORADO - BUNKER SKATE SHOP v2.0\n// Filtra, prioriza y formatea la salida para el asistente de IA\n// =================================================================\n\n// 1. OBTENER DATOS DE TODAS LAS FUENTES DE FORMA SEGURA\nlet productosItems = [];\nlet categoriasItems = [];\nlet tagsItems = [];\nlet mensaje = '';\nlet terminoBusqueda = '';\n\ntry {\n  productosItems = $('Busqueda de productos').all();\n  categoriasItems = $('Busqueda_categorias').all();\n  tagsItems = $('Busqueda Tags').all();\n  \n  mensaje = $('Set').first().json.message || '';\n  terminoBusqueda = $('Set').first().json.producto || '';\n} catch (e) {\n  console.log(`Error obteniendo datos: ${e.message}`);\n}\n\nconsole.log(`Procesando búsqueda: \"${terminoBusqueda}\"`);\n\n// 2. FILTRAR PRODUCTOS SIN STOCK\nconst productosConStock = productosItems.filter(item => {\n  const stockStatus = item.json?.stock_status || '';\n  const stockQuantity = item.json?.stock_quantity; // Puede ser null, undefined, '', o un número\n  \n  // Condición más robusta: está en stock y la cantidad no es explícitamente cero.\n  return stockStatus === 'instock' && (stockQuantity === null || parseInt(stockQuantity) > 0);\n});\n\nconsole.log(`Productos filtrados: ${productosConStock.length} (eliminados ${productosItems.length - productosConStock.length} sin stock)`);\n\n// 3. FUNCIÓN AUXILIAR SEGURA\nfunction extraer(obj, path, fallback = '') {\n  try {\n    return path.split('.').reduce((o, p) => o?.[p], obj) || fallback;\n  } catch {\n    return fallback;\n  }\n}\n\n// 4. VARIABLES DE CONTROL\nlet promptCompleto = '';\nlet fuente = '';\nlet cantidadResultados = 0;\n\n// =================================================================\n// PRIORIDAD 1: PRODUCTOS CON STOCK DISPONIBLE\n// =================================================================\nif (productosConStock.length > 0) {\n  console.log(\"✅ Procesando productos con stock disponible\");\n  fuente = 'productos_directos';\n  \n  const productos = productosConStock.slice(0, 3).map(item => item.json); // Limitar a 3 productos\n  cantidadResultados = productos.length;\n  \n  let productosTexto = '';\n  \n  productos.forEach((producto) => {\n    try {\n      const nombre = extraer(producto, 'name');\n      const precio = extraer(producto, 'price');\n      const precioRegular = extraer(producto, 'regular_price');\n      const permalink = extraer(producto, 'permalink');\n      const imagen = extraer(producto, 'images.0.src');\n      \n      let tallas = '';\n      let tienda = '';\n      \n      const atributos = extraer(producto, 'attributes', []);\n      if (Array.isArray(atributos)) {\n        atributos.forEach(attr => {\n          const nombreAttr = extraer(attr, 'name', '').toLowerCase();\n          const opciones = extraer(attr, 'options', []);\n          \n          if (Array.isArray(opciones) && opciones.length > 0) {\n            if (nombreAttr.includes('talla') || nombreAttr.includes('size')) {\n              tallas = opciones.join(', ');\n            }\n            if (nombreAttr.includes('tienda') || nombreAttr.includes('store')) {\n              tienda = opciones[0];\n            }\n          }\n        });\n      }\n      \n      // Construir el formato exacto del prompt\n      const hayOferta = parseFloat(precioRegular) > parseFloat(precio);\n      \n      let lineasProducto = [];\n      \n      if (nombre) lineasProducto.push(`🔥 **${nombre}**`);\n      \n      let precioLinea = '💰 ';\n      if (precio) {\n        precioLinea += `$${parseFloat(precio).toLocaleString('es-CO')}`;\n        if (hayOferta) {\n          precioLinea += ` (Antes: $${parseFloat(precioRegular).toLocaleString('es-CO')})`;\n        }\n        lineasProducto.push(precioLinea);\n      }\n      \n      let specsLinea = [];\n      if (tallas) specsLinea.push(`📏 ${tallas}`);\n      if (tienda) specsLinea.push(`🏪 ${tienda}`);\n      if (specsLinea.length > 0) lineasProducto.push(specsLinea.join(' | '));\n      \n      if (imagen) lineasProducto.push(`📸 ${imagen}`);\n      if (permalink) lineasProducto.push(`👀 ${permalink}`);\n      \n      productosTexto += lineasProducto.join('\\n') + '\\n\\n';\n\n    } catch (e) {\n      console.log(`Error procesando un producto: ${e.message}`);\n    }\n  });\n  \n  promptCompleto = productosTexto.trim();\n\n// =================================================================\n// PRIORIDAD 2: CATEGORÍAS (si no hay productos con stock)\n// =================================================================\n} else if (categoriasItems.length > 0) {\n  console.log(\"📂 No hay productos con stock, mostrando categorías\");\n  fuente = 'categorias';\n  \n  const categorias = categoriasItems.slice(0, 3).map(item => item.json);\n  cantidadResultados = categorias.length;\n  \n  let categoriasTexto = '📂 **Tenemos estas secciones que te pueden interesar:**';\n  categorias.forEach(cat => {\n    const nombre = extraer(cat, 'name');\n    const count = extraer(cat, 'count', 0);\n    if (nombre) {\n        categoriasTexto += `\\n- ${nombre}: ${count} productos`;\n    }\n  });\n  categoriasTexto += '\\n- Preguntá por algo más específico, parce';\n  \n  promptCompleto = categoriasTexto;\n\n// =================================================================\n// PRIORIDAD 3: TAGS O SIN RESULTADOS\n// =================================================================\n} else {\n    console.log(\"❌ Sin resultados, mostrando tags o sugerencias\");\n    fuente = tagsItems.length > 0 ? 'tags' : 'sin_resultados';\n    \n    let tagsTexto = '';\n    if (tagsItems.length > 0) {\n        const tags = tagsItems.slice(0, 5).map(item => extraer(item.json, 'name')).filter(Boolean);\n        cantidadResultados = tags.length;\n        tagsTexto = tags.join(', ');\n    }\n    \n    promptCompleto = `🔍 **No encontré productos exactos, pero tenemos:**\\n`;\n    if(tagsTexto) {\n        promptCompleto += `- Sugerencias basadas en: ${tagsTexto}\\n`;\n    }\n    promptCompleto += `- ¿Querés que busque algo más específico?`;\n}\n\n// =================================================================\n// RETORNO FINAL\n// =================================================================\nreturn [{\n  json: {\n    promptCompleto: promptCompleto,\n    cantidadResultados: cantidadResultados,\n    fuenteUsada: fuente,\n    terminoBusqueda: terminoBusqueda\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2256,
+        -160
+      ],
+      "id": "f6f87a39-8248-4828-aae7-fa2f9a534969",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -4448,
+        144
+      ],
+      "id": "dd0e3eb3-8bdf-4ebe-9173-969fb5277892",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "nmeGutP6o7m6WNAi",
+          "name": "OpenAi andy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -3920,
+        128
+      ],
+      "id": "87b4e5e7-ffe8-44ae-bae0-9a7a241bf100",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "nmeGutP6o7m6WNAi",
+          "name": "OpenAi andy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -4960,
+        -112
+      ],
+      "id": "f495944a-c7e2-4fe7-9bd8-de01de389835",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6a127618-644b-423f-9750-7d4b497e5298",
+              "name": "mensaje",
+              "value": "={{ $('Webhook').first().json.body.data.message?.ephemeralMessage?.message?.extendedTextMessage?.text ?? $('Webhook').first().json.body.data.message?.conversation ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "0f466d40-17d9-4a0f-b7da-c0291048b541",
+              "name": "sender",
+              "value": "={{ $('Webhook').first().json.body.sender }}",
+              "type": "string"
+            },
+            {
+              "id": "d93540f5-142b-481a-86bb-c194186aef7f",
+              "name": "instancia",
+              "value": "={{ $('Webhook').first().json.body.instance }}",
+              "type": "string"
+            },
+            {
+              "id": "c898db7c-7e9e-4ee7-9e0e-7f72b0854b6d",
+              "name": "session_id",
+              "value": "={{ $('Webhook').first().json.body.data.key.remoteJid }}",
+              "type": "string"
+            },
+            {
+              "id": "bd51e795-f84c-4b75-9421-9918d163e918",
+              "name": "time",
+              "value": "={{ $('Webhook').first().json.body.data.messageTimestamp }}",
+              "type": "number"
+            },
+            {
+              "id": "57088c7a-741f-4d41-a14f-3098dedc2a82",
+              "name": "cw_conversation_id",
+              "value": "={{ $('Webhook').first().json.body.data.chatwootConversationId }}",
+              "type": "string"
+            },
+            {
+              "id": "09b57372-56c0-47ef-8533-a04b6cb13f0a",
+              "name": "cw_message_id",
+              "value": "={{ $('Webhook').first().json.body.data.chatwootMessageId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -5952,
+        -128
+      ],
+      "id": "5fd3f11f-615e-4d06-bf10-04387a86c173",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "83508053-616c-43d2-9cfa-087d4123b760",
+              "name": "texto_unificado",
+              "value": "={{ $json.candidates?.[0]?.content?.parts?.[0]?.text || $('Edit Fields').first().json.mensaje }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -4736,
+        -112
+      ],
+      "id": "9ad62262-39e8-4eff-b8d0-c30fffada4a6",
+      "name": "Set Texto Unificado"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "n8n.neuralflow.space",
+            "user-agent": "axios/1.7.7",
+            "content-length": "1126",
+            "accept-encoding": "gzip, compress, deflate, br",
+            "content-type": "application/json",
+            "via": "1.1 Caddy",
+            "x-forwarded-for": "10.0.6.1:57904",
+            "x-forwarded-host": "n8n.neuralflow.space",
+            "x-forwarded-proto": "https",
+            "x-real-ip": "10.0.6.1"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "event": "messages.upsert",
+            "instance": "bunker",
+            "data": {
+              "key": {
+                "remoteJid": "573125225009@s.whatsapp.net",
+                "fromMe": false,
+                "id": "ACE244ED4697D91FB658E87BCB72279C"
+              },
+              "pushName": "Tory Skateshop",
+              "message": {
+                "messageContextInfo": {
+                  "deviceListMetadata": {
+                    "senderKeyHash": "WRqCy6KkR+vFPQ==",
+                    "senderTimestamp": "1756997029",
+                    "recipientKeyHash": "dhA7UHi/AkKBeQ==",
+                    "recipientTimestamp": "1756910297"
+                  },
+                  "deviceListMetadataVersion": 2,
+                  "messageSecret": "7KFWodJ5rzEtkWy6q6r7Cvn8dtahY9ouh3rXo8gj2Hw="
+                },
+                "conversation": "Hola si déjame ver"
+              },
+              "contextInfo": {
+                "expiration": 604800,
+                "ephemeralSettingTimestamp": "1731945987",
+                "disappearingMode": {
+                  "initiator": "INITIATED_BY_ME",
+                  "trigger": "UNKNOWN"
+                }
+              },
+              "messageType": "conversation",
+              "messageTimestamp": 1757336849,
+              "instanceId": "ae6fc74f-e83c-406e-9c84-c1a8fc474e3a",
+              "source": "android",
+              "chatwootMessageId": 6179,
+              "chatwootInboxId": 4,
+              "chatwootConversationId": 496
+            },
+            "destination": "https://n8n.neuralflow.space/webhook/d74b40a0-6df9-4680-84f6-94aa601d1d7e",
+            "date_time": "2025-09-08T10:07:30.591Z",
+            "sender": "573045573105@s.whatsapp.net",
+            "server_url": "https://evo.neuralflow.space",
+            "apikey": "93FE7860FCC7-4DF4-B09F-83E804F5984F"
+          },
+          "webhookUrl": "https://n8n.neuralflow.space/webhook/d74b40a0-6df9-4680-84f6-94aa601d1d7e",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analisis_sentimient": {
+      "main": [
+        [
+          {
+            "node": "Agente_productos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agente_productos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Nuevo Thread": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Asistente Inteligente1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Asistente Simple": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Set2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set2": {
+      "main": [
+        [
+          {
+            "node": "If Nuevo Thread",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Obter m dia em base64",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Converter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obter m dia em base64": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Converter": {
+      "main": [
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busqueda_categorias": {
+      "main": [
+        [
+          {
+            "node": "Busqueda Tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busqueda atributos": {
+      "main": [
+        [
+          {
+            "node": "Busqueda de productos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busqueda Tags": {
+      "main": [
+        [
+          {
+            "node": "Busqueda atributos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busqueda de productos": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Agente_productos",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Busqueda_categorias",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Asistente Simple",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Asistente Inteligente1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analisis_sentimient",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente_productos",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Set Texto Unificado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Texto Unificado": {
+      "main": [
+        [
+          {
+            "node": "Analisis_sentimient",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "cdbb898b-e4e1-4881-9eed-ae44d46104ce",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "04b6695ca7618ca28f85525481c386a331782ab28e0aa508936c1436b6106517"
+  },
+  "id": "wTrKXAnwfxCBU25u",
+  "tags": []
+}

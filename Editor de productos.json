@@ -1,0 +1,380 @@
+{
+  "name": "Editor de productos",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "f74f3989-3ba8-4b93-8549-189a9851c120",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        -16
+      ],
+      "webhookId": "dbd78248-3ae3-4ce5-808d-e9134a27b9a9",
+      "credentials": {
+        "telegramApi": {
+          "id": "220RdBbDrPyZZRbp",
+          "name": "Test  Productos"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fe7ecc99-e1e8-4a5e-bdd6-6fce9757b234",
+              "name": "text",
+              "value": "={{ $('Telegram Trigger').item.json.message.caption }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "aa9b60de-b1aa-4e02-bea3-840e1f5551ba",
+      "name": "Descripcion",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        608,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=// 🎯 PROMPT GENÉRICO PARA CUALQUIER PRODUCTO E-COMMERCE\n\n\"Eres un experto en WooCommerce y marketing digital.\nTu tarea es crear contenido optimizado para cualquier producto de e-commerce. Debes basarte en el texto para generar información comercial completa.\n\nCon base en este texto:\n{{ $('Descripcion').item.json.text }}\n\n##\nUsa el siguiente formato exacto para tu respuesta:\n\nNombre del producto: [Nombre completo, incluyendo marca, modelo y características principales. Claro y comercial]\n\nNombre con SKU: [Genera un SKU único para el producto + número random de 5 dígitos]\n\nDescripción Corta: [Una línea persuasiva enfocada en el beneficio principal o característica más atractiva]\n\nDescripción larga: [Texto atractivo y optimizado para SEO. Describe el producto, beneficios clave, características principales, materiales o componentes, estilo de vida que representa, público objetivo. Incluye palabras clave relevantes para el tipo de producto y optimización SEO]\n\nPrecio: [precio en COP redondeando numeros cercanos]\n\nCategoría: [crear dos categorias basadas en la descripcion]\n\nAtributos: [Lista de atributos relevantes según el tipo de producto detectado - tallas, colores, materiales, etc.]\n\n\n✅ REGLAS PARA EL AGENTE:\n\n1. DETECCIÓN DE PRODUCTO:\n   - Analiza el texto para identificar el tipo de producto\n   - Adapta los atributos según la categoría detectada\n\n2. PRECIOS:\n  \n   - Redondear al mil más cercano\n  \n\n3. ATRIBUTOS DINÁMICOS:\n   - ROPA: Tallas (XS, S, M, L, XL), Colores\n   - CALZADO: Tallas (según género), Colores\n   - ELECTRÓNICOS: Características técnicas, Colores\n   - ACCESORIOS: Materiales, Dimensiones, Colores\n   - OTROS: Atributos relevantes según categoría\n\n4. ENFOQUE COMERCIAL:\n   - Destacar beneficios principales\n   - Incluir palabras clave para SEO\n   - Lenguaje persuasivo para ventas\n   - Público objetivo claro\n\n5. FORMATO:\n   - Todo en minúsculas donde corresponda\n   - JSON bien estructurado\n   - Información completa y comercial\n\n6. SEO OPTIMIZACIÓN:\n   - Usar palabras clave del nicho\n   - Descripciones atractivas para conversión\n   - URLs amigables para posicionamiento\""
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        784,
+        -16
+      ],
+      "id": "e8d4bde8-279e-43f2-87e8-9de872651675",
+      "name": "Crear json",
+      "credentials": {
+        "openAiApi": {
+          "id": "B7zKgeIn07suYtWh",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $('Telegram Trigger').item.json.message.photo[0].file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1360,
+        -16
+      ],
+      "id": "ec8a3199-3331-4f02-980b-f89117d2f3e5",
+      "name": "Descargar foto",
+      "webhookId": "f0d0731f-9dad-4c94-8b9d-3f00576cdbe4",
+      "credentials": {
+        "telegramApi": {
+          "id": "220RdBbDrPyZZRbp",
+          "name": "Test  Productos"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "modelId": {
+          "__rl": true,
+          "value": "models/veo-2.0-generate-001",
+          "mode": "list",
+          "cachedResultName": "models/veo-2.0-generate-001"
+        },
+        "prompt": "=Create a professional product showcase video for e-commerce.\n\n{{ $('Analyze image').item.json.content.parts[0].text }}\n\nSCENE SETUP:\n🎯 Clean white studio background with soft, even lighting\n📱 Product positioned on a white pedestal or surface\n💡 Professional studio lighting setup with subtle shadows\n🎥 High-quality, commercial video production style\n\nCAMERA MOVEMENTS:\n🔄 Start with slow 360-degree rotation around the product\n🔍 Smooth zoom-in to highlight key details and features\n📐 Multiple angles: front view, side profile, top-down shot\n✨ Gentle focus transitions between different product elements\n\nVIDEO STYLE:\n⏱️ Smooth, elegant camera movements (no jerky motions)\n🎨 Clean, minimalist aesthetic\n💎 Premium, luxury feel appropriate for online sales\n📹 Professional product videography standards\n🏪 E-commerce ready, social media optimize looping seamlessly, commercial quality, studio lighting.\"\n##\n\nRemove hands",
+        "options": {
+          "personGeneration": "dont_allow"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        2688,
+        -16
+      ],
+      "id": "181c3133-b665-4e8d-bbc8-52cdff86a5d7",
+      "name": "Generate a video",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nIs1sSd0NPHHjqdE",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=Nombre del producto: {{ $json.message.content.nombre_del_producto }}\n\nDescripcion corta: {{ $json.message.content.descripcion_corta }}\n\nDescripcion larga: {{ $json.message.content.descripcion_larga }}\n\nPrecio: {{ $json.message.content.precio }}\n\nCategorias:{{ $json.message.content.categoria[0] }}, {{ $json.message.content.categoria[1] }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1136,
+        -16
+      ],
+      "id": "94ee7250-cf7a-40a8-8ee1-67bca64dcc7b",
+      "name": "Send a text message",
+      "webhookId": "a42693b6-d9c7-4903-8ed3-11910f814f8a",
+      "credentials": {
+        "telegramApi": {
+          "id": "220RdBbDrPyZZRbp",
+          "name": "Test  Productos"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2480,
+        -16
+      ],
+      "id": "6243cde4-0373-4f00-aca1-3dea26aff250",
+      "name": "Send a document",
+      "webhookId": "189a7eb5-ba8e-4b28-989c-4f73b56149ac",
+      "credentials": {
+        "telegramApi": {
+          "id": "220RdBbDrPyZZRbp",
+          "name": "Test  Productos"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2880,
+        -16
+      ],
+      "id": "150e2d0d-8c5c-4a63-936c-b5683e1e712a",
+      "name": "Send a document1",
+      "webhookId": "121300e5-4e5e-4ae4-af6b-3c0a627bdabc",
+      "credentials": {
+        "telegramApi": {
+          "id": "220RdBbDrPyZZRbp",
+          "name": "Test  Productos"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1568,
+        -16
+      ],
+      "id": "2715b502-cbbc-4126-8add-9d91a946e228",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {
+    "Telegram Trigger": [
+      {
+        "json": {
+          "update_id": 884883872,
+          "message": {
+            "message_id": 16,
+            "from": {
+              "id": 7617920806,
+              "is_bot": false,
+              "first_name": "Cristian",
+              "last_name": "Parra",
+              "language_code": "es"
+            },
+            "chat": {
+              "id": 7617920806,
+              "first_name": "Cristian",
+              "last_name": "Parra",
+              "type": "private"
+            },
+            "date": 1755637385,
+            "photo": [
+              {
+                "file_id": "AgACAgEAAxkBAAMKaKTlxg9McJWhn1HIlQWhpX48yLkAAh6wMRueSShF-gvw8iOpruIBAAMCAANzAAM2BA",
+                "file_unique_id": "AQADHrAxG55JKEV4",
+                "file_size": 1172,
+                "width": 67,
+                "height": 90
+              },
+              {
+                "file_id": "AgACAgEAAxkBAAMKaKTlxg9McJWhn1HIlQWhpX48yLkAAh6wMRueSShF-gvw8iOpruIBAAMCAANtAAM2BA",
+                "file_unique_id": "AQADHrAxG55JKEVy",
+                "file_size": 17498,
+                "width": 240,
+                "height": 320
+              },
+              {
+                "file_id": "AgACAgEAAxkBAAMKaKTlxg9McJWhn1HIlQWhpX48yLkAAh6wMRueSShF-gvw8iOpruIBAAMCAAN4AAM2BA",
+                "file_unique_id": "AQADHrAxG55JKEV9",
+                "file_size": 81471,
+                "width": 600,
+                "height": 800
+              },
+              {
+                "file_id": "AgACAgEAAxkBAAMKaKTlxg9McJWhn1HIlQWhpX48yLkAAh6wMRueSShF-gvw8iOpruIBAAMCAAN5AAM2BA",
+                "file_unique_id": "AQADHrAxG55JKEV-",
+                "file_size": 142394,
+                "width": 960,
+                "height": 1280
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Descripcion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descripcion": {
+      "main": [
+        [
+          {
+            "node": "Crear json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear json": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar foto": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate a video": {
+      "main": [
+        [
+          {
+            "node": "Send a document1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Descargar foto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a document": {
+      "main": [
+        [
+          {
+            "node": "Generate a video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1542dd92-dea9-4f81-a73c-21be7e40ec98",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "04b6695ca7618ca28f85525481c386a331782ab28e0aa508936c1436b6106517"
+  },
+  "id": "jFWfAbNZQ5oq1uXz",
+  "tags": [
+    {
+      "createdAt": "2025-08-20T13:30:03.365Z",
+      "updatedAt": "2025-08-20T13:30:03.365Z",
+      "id": "QAzgGgZbk1eW3aYA",
+      "name": "Productos"
+    }
+  ]
+}

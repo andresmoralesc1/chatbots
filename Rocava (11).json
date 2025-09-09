@@ -1,0 +1,885 @@
+{
+  "name": "Rocava",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "c1701d5d-bceb-4ef2-bfa3-a187af039c21",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        1200
+      ],
+      "id": "da5ad23f-2a9c-48af-82b4-b2ed7a72a98c",
+      "name": "Message received from GHL",
+      "webhookId": "c1701d5d-bceb-4ef2-bfa3-a187af039c21"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        1392
+      ],
+      "id": "d668ca98-b287-4014-894e-bda8c3eb1618",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "EXat7elyFiG4le1y",
+          "name": "Vive Libre"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "63bbf386-d411-43bb-a261-de7c8e0b29dc",
+              "name": "Opeai_id",
+              "value": "={{ $('Message received from GHL').item.json.body.contact_id }}",
+              "type": "string"
+            },
+            {
+              "id": "75e40623-2cba-4863-883d-c2c06677cbd3",
+              "name": "Telefono",
+              "value": "={{ $('Message received from GHL').item.json.body.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "5c9d3a7b-8d44-45cd-a23e-889df086ac7c",
+              "name": "Nombre",
+              "value": "={{ $('Message received from GHL').item.json.body.user.firstName }}",
+              "type": "string"
+            },
+            {
+              "id": "b002e168-42e5-4a44-9909-f9c064042487",
+              "name": "Mensaje",
+              "value": "={{ $('Message received from GHL').item.json.body.message.body }}",
+              "type": "string"
+            },
+            {
+              "id": "f08f0781-8736-4ffb-8148-b55fb995950c",
+              "name": "=Thread_id",
+              "value": "{{ $('Search records').first()?.json?.Thread_ID ?? \"\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        704,
+        1200
+      ],
+      "id": "8c20c825-7669-4048-bb0d-0d420775bb36",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appmoK1fCidtwjFqr",
+          "mode": "list",
+          "cachedResultName": "La Huerta Project",
+          "cachedResultUrl": "https://airtable.com/appmoK1fCidtwjFqr"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblTXwQSggA1dxDW8",
+          "mode": "list",
+          "cachedResultName": "Open_AI",
+          "cachedResultUrl": "https://airtable.com/appmoK1fCidtwjFqr/tblTXwQSggA1dxDW8"
+        },
+        "filterByFormula": "={Seasson_ID} = '{{ $('Message received from GHL').item.json.body.contact_id }}'",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        464,
+        1200
+      ],
+      "id": "ee3f8c5a-c77e-4071-980c-9b4bd6ce3587",
+      "name": "Search records",
+      "alwaysOutputData": true,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "nGN9xCMchYB3seXA",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "assistant",
+        "assistantId": {
+          "__rl": true,
+          "value": "asst_8GyDDKsqESuRI7G1YdUhXKCR",
+          "mode": "list",
+          "cachedResultName": "Roncava"
+        },
+        "prompt": "define",
+        "text": "={{ $json.Mensaje }}",
+        "memory": "threadId",
+        "threadId": "={{ $('Search records').first()?.json?.Thread_ID ?? \"\" }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        928,
+        1200
+      ],
+      "id": "6cb34021-26b7-4e04-9a1b-cb6432f6e004",
+      "name": "Asistente Inteligente",
+      "credentials": {
+        "openAiApi": {
+          "id": "EXat7elyFiG4le1y",
+          "name": "Vive Libre"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fdfd44ef-0d9f-4da9-86f8-a8c28fa1404f",
+              "leftValue": "={{ $('Edit Fields').item.json.Thread_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1504,
+        1200
+      ],
+      "id": "d5bca5c8-de50-4a39-ab56-bcca09e58996",
+      "name": "If Nuevo Thread"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appmoK1fCidtwjFqr",
+          "mode": "list",
+          "cachedResultName": "La Huerta Project",
+          "cachedResultUrl": "https://airtable.com/appmoK1fCidtwjFqr"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblTXwQSggA1dxDW8",
+          "mode": "list",
+          "cachedResultName": "Open_AI",
+          "cachedResultUrl": "https://airtable.com/appmoK1fCidtwjFqr/tblTXwQSggA1dxDW8"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Thread_ID": "={{ $('Asistente Inteligente').item.json.threadId }}",
+            "Seasson_ID": "={{ $('Message received from GHL').item.json.body.contact_id }}"
+          },
+          "matchingColumns": [
+            "Seasson_ID"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Seasson_ID",
+              "displayName": "Seasson_ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Thread_ID",
+              "displayName": "Thread_ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1840,
+        1104
+      ],
+      "id": "e53d8a3a-9a50-4b50-a782-83a15a21d2fe",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "nGN9xCMchYB3seXA",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "base": {
+          "__rl": true,
+          "value": "appmoK1fCidtwjFqr",
+          "mode": "list",
+          "cachedResultName": "La Huerta Project",
+          "cachedResultUrl": "https://airtable.com/appmoK1fCidtwjFqr"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblTXwQSggA1dxDW8",
+          "mode": "list",
+          "cachedResultName": "Open_AI",
+          "cachedResultUrl": "https://airtable.com/appmoK1fCidtwjFqr/tblTXwQSggA1dxDW8"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Flujo_Completado": "={{ $('Information Extractor').first().json.flujo_completado }}",
+            "Cliente_Nombre": "={{ $('Message received from GHL').item.json.body.user.firstName }}",
+            "Cliente_Email": "={{ $('Information Extractor').first().json.email }}",
+            "Cliente_Telefono": "={{ $('Message received from GHL').item.json.body.user.phone }}",
+            "Cliente_Empresa": "={{ $('Information Extractor').first().json.empresa }}",
+            "TIpo_Consulta": "={{ $('Information Extractor').first().json.tipo_consulta }}",
+            "Perfil_Profesional": "={{ $('Information Extractor').first().json.perfil_profesional }}",
+            "Estado_Flujo": "={{ $('Information Extractor').first().json.estado_flujo }}",
+            "Calidad_Lead": "={{ $('Information Extractor').first().json.calidad_lead }}",
+            "Fecha": "={{ $now }}",
+            "Seasson_ID": "{{ $('Message received from GHL').item.json.body.contact_id }}"
+          },
+          "matchingColumns": [
+            "Seasson_ID"
+          ],
+          "schema": [
+            {
+              "id": "Seasson_ID",
+              "displayName": "Seasson_ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Thread_ID",
+              "displayName": "Thread_ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Cliente_Nombre",
+              "displayName": "Cliente_Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Cliente_Email",
+              "displayName": "Cliente_Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Cliente_Telefono",
+              "displayName": "Cliente_Telefono",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Cliente_Empresa",
+              "displayName": "Cliente_Empresa",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "TIpo_Consulta",
+              "displayName": "TIpo_Consulta",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Luminarios LED",
+                  "value": "Luminarios LED"
+                },
+                {
+                  "name": "Almacenamiento Energia",
+                  "value": "Almacenamiento Energia"
+                },
+                {
+                  "name": "Garantias",
+                  "value": "Garantias"
+                },
+                {
+                  "name": "Componentes",
+                  "value": "Componentes"
+                },
+                {
+                  "name": "Otro",
+                  "value": "Otro"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Perfil_Profesional",
+              "displayName": "Perfil_Profesional",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Diseñador",
+                  "value": "Diseñador"
+                },
+                {
+                  "name": "Intermediario",
+                  "value": "Intermediario"
+                },
+                {
+                  "name": "Integrador",
+                  "value": "Integrador"
+                },
+                {
+                  "name": " Contratista",
+                  "value": " Contratista"
+                },
+                {
+                  "name": "Integrador",
+                  "value": "Integrador"
+                },
+                {
+                  "name": "Intermediario",
+                  "value": "Intermediario"
+                },
+                {
+                  "name": "Diseñador",
+                  "value": "Diseñador"
+                },
+                {
+                  "name": "",
+                  "value": ""
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Estado_Flujo",
+              "displayName": "Estado_Flujo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Inicio",
+                  "value": "Inicio"
+                },
+                {
+                  "name": "Seleccion Inicial",
+                  "value": "Seleccion Inicial"
+                },
+                {
+                  "name": "Detalles Tecnicos",
+                  "value": "Detalles Tecnicos"
+                },
+                {
+                  "name": "Alcance",
+                  "value": "Alcance"
+                },
+                {
+                  "name": "Proyecto",
+                  "value": "Proyecto"
+                },
+                {
+                  "name": "Perfil",
+                  "value": "Perfil"
+                },
+                {
+                  "name": "Completado",
+                  "value": "Completado"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Calidad_Lead",
+              "displayName": "Calidad_Lead",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Alto",
+                  "value": "Alto"
+                },
+                {
+                  "name": "Medio",
+                  "value": "Medio"
+                },
+                {
+                  "name": "Bajo",
+                  "value": "Bajo"
+                },
+                {
+                  "name": "Descalificado",
+                  "value": "Descalificado"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Flujo_Completado",
+              "displayName": "Flujo_Completado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        2112,
+        1216
+      ],
+      "id": "399467cf-8646-432e-a109-9e29421dea32",
+      "name": "Create a records",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "nGN9xCMchYB3seXA",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.body.message.body }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "nombre_cliente",
+              "description": "Nombre completo del cliente extraído de la conversación"
+            },
+            {
+              "name": "email",
+              "description": "Correo electrónico del cliente "
+            },
+            {
+              "name": "telefono",
+              "description": "Número de teléfono del cliente"
+            },
+            {
+              "name": "tipo_consulta",
+              "description": "Tipo de consulta: 1. luminarios_led, 2. almacenamiento_energia, 3. garantias u otro"
+            },
+            {
+              "name": "detalles_tecnicos",
+              "description": "Detalles técnicos específicos mencionados"
+            },
+            {
+              "name": "alcance_proyecto",
+              "description": "Descripción del alcance del proyecto"
+            },
+            {
+              "name": "calidad_lead",
+              "description": "Calidad del prospecto: alto, medio, bajo, descalificado"
+            },
+            {
+              "name": "Perfil_Profesional",
+              "description": "Single select (Diseñador, Intermediario, Integrador, Contratista, Usuario Final)"
+            },
+            {
+              "name": "estado_flujo",
+              "description": "Single select (Inicio, En Proceso, Completado)"
+            },
+            {
+              "name": "flujo_completado",
+              "type": "boolean",
+              "description": "Si el cliente completó todo el flujo conversacional de Rocava llegando hasta el mensaje final"
+            },
+            {
+              "name": "empresa",
+              "description": "Nombre de la empresa del cliente si se menciona"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        1200
+      ],
+      "id": "a9fe770e-40f2-4e23-93d6-ede8eb96a593",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "336b6fbc-fd25-45a9-b432-cd1bdc8ba252",
+              "name": "Mensaje_bot",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "ab7bf0ea-12d5-437e-9c9d-e89e40b7a71c",
+              "name": "Thread_id",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1280,
+        1200
+      ],
+      "id": "c86ec53a-02e4-4217-9cf4-8ff158925204",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"reply\": \"{{ $('Edit Fields1').item.json.Mensaje_bot }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2448,
+        1216
+      ],
+      "id": "aca5e9b8-ee4a-4fee-9064-d19b72c9828b",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {
+    "Message received from GHL": [
+      {
+        "json": {
+          "headers": {
+            "host": "followfy.app.n8n.cloud",
+            "user-agent": "axios/1.7.7",
+            "content-length": "805",
+            "accept": "application/json, text/plain, */*",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "34.55.80.220",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "US",
+            "cf-ray": "9785fd3814c35314-ORD",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "x-forwarded-for": "34.55.80.220, 172.69.7.67",
+            "x-forwarded-host": "followfy.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-3-6db8488cf7-g62vb",
+            "x-is-trusted": "yes",
+            "x-real-ip": "34.55.80.220"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "contact_id": "sjwfxZsOGCckiRr2x8rM",
+            "first_name": "Workflows",
+            "last_name": "Followfy",
+            "full_name": "Workflows Followfy",
+            "phone": "+573212361256",
+            "tags": "nuevo lead",
+            "country": "MX",
+            "date_created": "2025-06-02T18:11:05.361Z",
+            "full_address": "",
+            "contact_type": "lead",
+            "location": {
+              "name": "Rocava",
+              "address": " ",
+              "city": "",
+              "state": "",
+              "country": "MX",
+              "fullAddress": " , ",
+              "id": "kNV6vjxHK3TcQpYIUdXv"
+            },
+            "user": {
+              "firstName": "Andrés",
+              "lastName": "Maluy",
+              "email": "andresmaluy@rocava.com.mx",
+              "phone": "+528116295857"
+            },
+            "message": {
+              "type": 19,
+              "body": "Hola buen día"
+            },
+            "workflow": {
+              "id": "38bb5c7c-532e-4c54-ae62-152956702331",
+              "name": "Enviar mensaje a n8n"
+            },
+            "triggerData": {},
+            "contact": {
+              "attributionSource": {
+                "sessionSource": "CRM UI",
+                "medium": "manual",
+                "mediumId": null
+              },
+              "lastAttributionSource": {}
+            },
+            "attributionSource": {},
+            "customData": {}
+          },
+          "webhookUrl": "https://followfy.app.n8n.cloud/webhook/c1701d5d-bceb-4ef2-bfa3-a187af039c21",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Message received from GHL": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Asistente Inteligente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Asistente Inteligente": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Nuevo Thread": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record": {
+      "main": [
+        [
+          {
+            "node": "Create a records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a records": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "If Nuevo Thread",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e9d915e8-e22a-4121-b1eb-ab03a6b5c98b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7a9e42a4b0e7670a91485479eb6988a9bf043f066ab216be5ab62659011e7ccb"
+  },
+  "id": "yMcWPICBMmGd92Lz",
+  "tags": []
+}

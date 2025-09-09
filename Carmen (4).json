@@ -1,0 +1,459 @@
+{
+  "name": "Carmen",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 12
+            }
+          ]
+        }
+      },
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1728,
+        96
+      ],
+      "id": "920e02e8-f64f-4e78-a948-a62b79fd3221"
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "getAll",
+        "projectId": "ptcdpzjspunvya6",
+        "table": "m5ekfr3t395q008",
+        "returnAll": true,
+        "options": {}
+      },
+      "name": "Get many rows",
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        -1520,
+        96
+      ],
+      "id": "7b24fd5d-48a1-44fc-9423-790527a9c3fa",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "bcxqjzy0W7Wo9SjY",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1312,
+        96
+      ],
+      "id": "b2c5a891-f3c8-493d-8efd-a29094a39969"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "company_data",
+              "name": "Company",
+              "value": "={{ $json.Company }}",
+              "type": "string"
+            },
+            {
+              "id": "career_links",
+              "name": "links",
+              "value": "={{ $json.links }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Prepare Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -976,
+        96
+      ],
+      "id": "b1da2e01-0bb9-46a0-9ad0-b2591ecf10d9"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert recruiter searching for senior marketing leadership positions ONLY on the specific company website provided.\n\nCOMPANY: {{ $json.Company }}\nCAREER SITE: {{ $json.links }}\n\nSEARCH FOR THESE EXACT ROLES:\n- Sr. Director Marketing\n- Director Marketing\n- VP Marketing\n- Chief Marketing Officer\n- Head of Marketing\n- VP of Marketing\n- Marketing Director\n- Senior Marketing Manager\n\nSTRICT SEARCH INSTRUCTIONS:\n1. ONLY search within the provided career site: {{ $json.links }}\n2. Use ONLY these search patterns:\n   - \"site:{{ $json.links }} marketing director\"\n   - \"site:{{ $json.links }} VP marketing\"\n   - \"site:{{ $json.links }} chief marketing officer\"\n   - \"site:{{ $json.links }} head of marketing\"\n\nIMPORTANT RESTRICTIONS:\n- DO NOT search on general job boards\n- DO NOT search on LinkedIn, Indeed, Disney, or any other external sites\n- DO NOT search without the \"site:\" operator\n- ONLY search within the specific company domain provided\n- If the career site doesn't have marketing roles, report NO_JOBS_FOUND\n\nOUTPUT FORMAT:\nIf jobs found: \"FOUND: [Job Title] - [Company] - [Location] - [Link if available]\"\nIf no relevant jobs on the specific site: \"NO_JOBS_FOUND\"\n\nRemember: ONLY search within {{ $json.links }} domain. Do not search anywhere else.\n\nUse the Brave search tool to search the internet.",
+        "options": {}
+      },
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -736,
+        64
+      ],
+      "id": "2f724c80-ea74-4b01-bf36-e339af1e46c4"
+    },
+    {
+      "parameters": {
+        "description": "Use this tool to think through problems step by step and reason about the best approach to search for marketing jobs on specific company websites."
+      },
+      "name": "Think",
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        -640,
+        320
+      ],
+      "id": "cb494131-ded7-406b-9e50-1141ad47f410"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get AI output and prepare input data\nconst aiOutput = $input.first().json;\nconst prep = $('Prepare Input').first().json || {};\n\n// Extract response text from AI output\nlet ai_text = '';\nif (aiOutput.text) {\n  ai_text = aiOutput.text;\n} else if (aiOutput.response) {\n  ai_text = aiOutput.response;\n} else if (aiOutput.output) {\n  ai_text = aiOutput.output;\n} else {\n  ai_text = JSON.stringify(aiOutput);\n}\n\n// Build result object\nconst result = {\n  company_name: prep.Company || aiOutput.company_name || 'Unknown Company',\n  career_site: prep.links || aiOutput.career_site || 'No link provided',\n  ai_response: ai_text,\n  search_date: new Date().toISOString()\n};\n\n// Check if jobs were found\nresult.jobs_found = ai_text.includes('FOUND:');\nresult.job_details = [];\n\nif (result.jobs_found) {\n  const jobMatches = ai_text.match(/FOUND:.*$/gm) || [];\n  result.job_details = jobMatches.map(match => \n    match.replace('FOUND: ', '').trim()\n  );\n}\n\nreturn [{ json: result }];"
+      },
+      "name": "Process Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        64
+      ],
+      "id": "56435975-13ff-4500-8021-c43eea69cb42",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "create",
+        "projectId": "ptcdpzjspunvya6",
+        "table": "mxuabmg8xmo4n58",
+        "dataToSend": "autoMapInputData"
+      },
+      "name": "Store Search Results",
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        -48,
+        32
+      ],
+      "id": "0a895e2c-1619-47bf-8344-86bf566a6600",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "bcxqjzy0W7Wo9SjY",
+          "name": "NocoDB Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Collect positives in workflow static data\nconst data = $input.first().json;\nconst store = $getWorkflowStaticData('global');\n\nif (!store.positives) {\n  store.positives = [];\n}\n\nif (data.jobs_found && Array.isArray(data.job_details) && data.job_details.length > 0) {\n  store.positives.push({ \n    company_name: data.company_name, \n    job_details: data.job_details \n  });\n}\n\nreturn $input.all();"
+      },
+      "name": "Collect Positives",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        32
+      ],
+      "id": "7970205b-a0f0-4964-884c-d62e8766261c",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Rate limiting delay\nconst baseDelay = 2000;\nconst randomDelay = Math.floor(Math.random() * 1000);\n\nawait new Promise(resolve => setTimeout(resolve, baseDelay + randomDelay));\n\nreturn $input.all();"
+      },
+      "name": "Rate Limiting Delay",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        32
+      ],
+      "id": "171ffaf3-f768-449a-a330-58206786d364"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build summary HTML from collected positives\nconst store = $getWorkflowStaticData('global');\nconst positives = Array.isArray(store.positives) ? store.positives : [];\n\nlet totalJobs = 0;\nfor (const p of positives) {\n  totalJobs += (p.job_details?.length || 0);\n}\n\n// ✅ SOLO generar output si hay trabajos encontrados\nif (totalJobs === 0) {\n  console.log('No jobs found today - no email will be sent');\n  store.positives = [];\n  return [];\n}\n\n// ✅ Solo llega aquí si hay trabajos\nlet html = `<style>table{border-collapse:collapse;width:100%;font-family:Arial}th,td{border:1px solid #ddd;padding:10px;text-align:left}th{background:#FF7043;color:#fff}tr:nth-child(even){background:#f9f9f9}</style>`;\nhtml += '<div style=\"font-family:Arial,sans-serif\"><h2 style=\"color:#FF5722;margin:0 0 8px\">✅ Daily Marketing Job Results</h2>';\nhtml += `<p style=\"margin:6px 0\"><strong>${positives.length}</strong> companies — <strong>${totalJobs}</strong> roles found!</p>`;\nhtml += '<table><tr><th>Company</th><th>Jobs Found</th></tr>';\n\nfor (const p of positives) {\n  const jobList = p.job_details.map(j => `• ${j}`).join('<br>');\n  html += `<tr><td><b>${p.company_name}</b></td><td>${jobList}</td></tr>`;\n}\n\nhtml += '</table></div>';\nstore.positives = [];\n\nreturn [{ \n  json: { \n    summaryHtml: html, \n    totalCompanies: positives.length, \n    totalJobs: totalJobs \n  } \n}];"
+      },
+      "name": "Build Summary HTML",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1104,
+        -208
+      ],
+      "id": "624a80d3-ed1f-448d-b49c-fd77798774ce"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{$json.totalJobs}}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Any Positives?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -896,
+        -208
+      ],
+      "id": "0e880fee-4ed3-4fea-8da1-4c0ca15a9093"
+    },
+    {
+      "parameters": {
+        "fromEmail": "no-reply@neuralflow.space",
+        "toEmail": "carmenmosset@gmail.com",
+        "subject": "=Daily Marketing Job Search Results - {{ $json.totalCompanies }} companies, {{ $json.totalJobs }} roles",
+        "html": "=<div style=\"font-family: Arial;\">{{$json.summaryHtml}}<br><br><a href=\"https://db.neuralflow.space/dashboard/#/nc/view/9015dffd-4cd1-437d-ba36-9ce10dd34246\" style=\"background:#FF7043;color:#fff;padding:10px 20px;border-radius:5px;text-decoration:none;font-weight:bold;\">See Dashboard</a></div>",
+        "options": {
+          "bccEmail": "andresmortal1@gmail.com"
+        }
+      },
+      "name": "Daily Summary",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        -592,
+        -224
+      ],
+      "id": "fc19b6e6-0d8f-43ed-a47a-5008ee0ab1ba",
+      "webhookId": "d0aa2b52-5bff-49f8-90f0-f46f496ab0d4",
+      "credentials": {
+        "smtp": {
+          "id": "1bSfMleTZD9b3tvW",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "query": "={{ $fromAI('Query', ``, 'string') }}",
+        "count": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Count', `limit one query every 2 seconds`, 'number') }}"
+      },
+      "type": "@brave/n8n-nodes-brave-search.braveSearchTool",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        320
+      ],
+      "id": "acb0c097-f9ce-4b14-8e83-a6165b73f631",
+      "name": "Brave Search",
+      "credentials": {
+        "braveSearchApi": {
+          "id": "OLbFAg8BsPsuIHVR",
+          "name": "Brave Search account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -832,
+        320
+      ],
+      "id": "b923bbbe-aa7d-4b36-98b0-733fc18ff258",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nIs1sSd0NPHHjqdE",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Build Summary HTML",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Input": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Process Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Results": {
+      "main": [
+        [
+          {
+            "node": "Store Search Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Search Results": {
+      "main": [
+        [
+          {
+            "node": "Collect Positives",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Positives": {
+      "main": [
+        [
+          {
+            "node": "Rate Limiting Delay",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rate Limiting Delay": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Summary HTML": {
+      "main": [
+        [
+          {
+            "node": "Any Positives?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any Positives?": {
+      "main": [
+        [
+          {
+            "node": "Daily Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brave Search": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Bogota",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "f0ab8f2b-061e-49d7-a6c0-95be36e6601e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "04b6695ca7618ca28f85525481c386a331782ab28e0aa508936c1436b6106517"
+  },
+  "id": "Rn9JuZGPvCx2ZgBx",
+  "tags": []
+}
